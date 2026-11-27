@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Music Playlist Manager</title><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-icon">♫</span><span>Sound<span class="accent">Space</span></span></div>
+    <p class="side-label">LIBRARY</p>
+    <button class="nav active">▤ &nbsp; My Playlist</button>
+    <button class="nav" id="shuffleBtn">⤨ &nbsp; Shuffle playlist</button>
+    <div class="side-bottom"><div class="note">C BACKEND PROJECT<br><small>Doubly Linked List</small></div></div>
+  </aside>
+  <main class="main">
+    <header class="top"><div><p class="eyebrow">YOUR PERSONAL MUSIC SPACE</p><h1>Music Playlist Manager</h1><p class="muted">Collect your favourites. Keep the music moving.</p></div><div class="pill">● &nbsp; LOCAL PLAYLIST</div></header>
+    <section class="hero">
+      <div><span class="tag">NOW PLAYING</span><h2 id="nowTitle">No song selected</h2><p id="nowArtist">Add a song to get started</p>
+      <div class="player-controls"><button id="prevBtn" aria-label="Previous">◀◀</button><button class="play" id="playBtn" aria-label="Play">▶</button><button id="nextBtn" aria-label="Next">▶▶</button></div>
+      <audio id="audio" controls preload="metadata"></audio></div>
+      <div class="vinyl"><div class="vinyl-center">♫</div></div>
+    </section>
+    <section class="content">
+      <div class="section-head"><div><h2>Your songs</h2><p class="muted"><span id="songCount">0</span> tracks in your collection</p></div>
+      <input id="search" placeholder="⌕  Search title or artist..." aria-label="Search songs"></div>
+      <div class="add-panel"><h3>＋ Add a new song</h3><form id="addForm">
+        <input id="title" placeholder="Song title" required maxlength="150">
+        <input id="artist" placeholder="Artist name" required maxlength="150">
+        <input id="url" placeholder="MP3 filename (e.g. anisuthide.mp3)">
+        <button class="add-btn" type="submit">Add Song</button>
+      </form><p class="hint">Tip: Put MP3 files in the project music folder, then enter the filename here (for example: anisuthide.mp3). Playlist management also works without an audio file.</p></div>
+      <div class="table-wrap"><table><thead><tr><th>#</th><th>SONG</th><th>ARTIST</th><th>ACTION</th></tr></thead><tbody id="songRows"><tr><td colspan="4" class="empty">Your playlist is empty. Add your first song above.</td></tr></tbody></table></div>
+      <div class="bottom-actions"><button id="clearBtn" class="clear-btn">Clear playlist</button><span id="message">Ready when you are.</span></div>
+    </section>
+  </main>
+</div>
+<script src="/app.js"></script>
+</body></html>
