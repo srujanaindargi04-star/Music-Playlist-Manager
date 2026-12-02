@@ -156,9 +156,16 @@ static void make_songs_json(char *out, size_t cap) {
     }
     char ct[400] = "", ca[400] = "", cu[1200] = "";
     if (current) { json_escape(current->title, ct, sizeof ct); json_escape(current->artist, ca, sizeof ca); json_escape(current->url, cu, sizeof cu); }
-    snprintf(out + used, cap - used,
-        "],\"count\":%d,\"current\":%s}",
-        count_songs(), current ? "{\"id\":0}" : "null");
+    char current_json[100] = "null";
+
+if (current) {
+    snprintf(current_json, sizeof current_json,
+             "{\"id\":%d}", current->id);
+}
+
+snprintf(out + used, cap - used,
+         "],\"count\":%d,\"current\":%s}",
+         count_songs(), current_json);
     /* Current song is also marked in the songs array; frontend uses that flag. */
     (void)ct; (void)ca; (void)cu;
 }
@@ -420,5 +427,3 @@ int main(void) {
 
     return 0;
 }
-
-
