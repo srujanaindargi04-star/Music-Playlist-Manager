@@ -24,7 +24,7 @@ typedef int socket_t;
 #include <ctype.h>
 #include <time.h>
 
-#define PORT 8081
+#define DEFAULT_PORT 8081
 #define BUF_SIZE 32768
 
 typedef struct Song {
@@ -367,11 +367,31 @@ int main(void) {
     setsockopt(server, SOL_SOCKET, SO_REUSEADDR, (const char *)&opt, sizeof opt);
     struct sockaddr_in addr;
     memset(&addr, 0, sizeof addr);
-    addr.sin_family = AF_INET; addr.sin_addr.s_addr = htonl(INADDR_ANY); addr.sin_port = htons(PORT);
+    addr.sin_family = AF_INET;
+addr.sin_addr.s_addr = htonl(INADDR_ANY);
+
+int port = 8081;
+char *env_port = getenv("PORT");
+
+if (env_port != NULL) {
+    port = atoi(env_port);
+}
+
+if (port <= 0 || port > 65535) {
+    port = 8081;
+}
+
+addr.sin_port = htons((unsigned short)port);
+
+if (env_port != NULL)
+    port = atoi(env_port);
+
+addr.sin_port = htons(port);
+    
     if (bind(server, (struct sockaddr *)&addr, sizeof addr) == SOCKET_ERROR || listen(server, 10) == SOCKET_ERROR) {
         puts("Could not bind/listen on port 8081."); CLOSESOCKET(server); return 1;
     }
-    printf("Music Playlist Manager is running at http://127.0.0.1:%d\nPress Ctrl+C to stop.\n", PORT);
+    printf("Music Playlist Manager is running on port %d\n", port);
     while (1) {
         socket_t client = accept(server, NULL, NULL);
         if (client != INVALID_SOCKET) { handle_client(client); CLOSESOCKET(client); }
@@ -383,3 +403,7 @@ int main(void) {
 #endif
     return 0;
 }
+
+
+
+
