@@ -358,52 +358,67 @@ static void handle_client(socket_t client) {
 int main(void) {
 #ifdef _WIN32
     WSADATA wsa;
-    if (WSAStartup(MAKEWORD(2,2), &wsa) != 0) { puts("Winsock startup failed."); return 1; }
+    if (WSAStartup(MAKEWORD(2,2), &wsa) != 0) {
+        puts("Winsock startup failed.");
+        return 1;
+    }
 #endif
+
     srand((unsigned int)time(NULL));
+
     socket_t server = socket(AF_INET, SOCK_STREAM, 0);
-    if (server == INVALID_SOCKET) { puts("Could not create socket."); return 1; }
+    if (server == INVALID_SOCKET) {
+        puts("Could not create socket.");
+        return 1;
+    }
+
     int opt = 1;
-    setsockopt(server, SOL_SOCKET, SO_REUSEADDR, (const char *)&opt, sizeof opt);
+    setsockopt(server, SOL_SOCKET, SO_REUSEADDR,
+               (const char *)&opt, sizeof opt);
+
     struct sockaddr_in addr;
     memset(&addr, 0, sizeof addr);
     addr.sin_family = AF_INET;
-addr.sin_addr.s_addr = htonl(INADDR_ANY);
+    addr.sin_addr.s_addr = htonl(INADDR_ANY);
 
-int port = 8081;
-char *env_port = getenv("PORT");
+    int port = DEFAULT_PORT;
+    char *env_port = getenv("PORT");
 
-if (env_port != NULL) {
-    port = atoi(env_port);
-}
-
-if (port <= 0 || port > 65535) {
-    port = 8081;
-}
-
-addr.sin_port = htons((unsigned short)port);
-
-if (env_port != NULL)
-    port = atoi(env_port);
-
-addr.sin_port = htons(port);
-    
-    if (bind(server, (struct sockaddr *)&addr, sizeof addr) == SOCKET_ERROR || listen(server, 10) == SOCKET_ERROR) {
-        puts("Could not bind/listen on port 8081."); CLOSESOCKET(server); return 1;
+    if (env_port != NULL) {
+        port = atoi(env_port);
     }
+
+    if (port <= 0 || port > 65535) {
+        port = DEFAULT_PORT;
+    }
+
+    addr.sin_port = htons((unsigned short)port);
+
+    if (bind(server, (struct sockaddr *)&addr, sizeof addr) == SOCKET_ERROR ||
+        listen(server, 10) == SOCKET_ERROR) {
+        printf("Could not bind/listen on port %d.\n", port);
+        CLOSESOCKET(server);
+        return 1;
+    }
+
     printf("Music Playlist Manager is running on port %d\n", port);
+
     while (1) {
         socket_t client = accept(server, NULL, NULL);
-        if (client != INVALID_SOCKET) { handle_client(client); CLOSESOCKET(client); }
+        if (client != INVALID_SOCKET) {
+            handle_client(client);
+            CLOSESOCKET(client);
+        }
     }
+
     clear_playlist();
     CLOSESOCKET(server);
+
 #ifdef _WIN32
     WSACleanup();
 #endif
+
     return 0;
 }
-
-
 
 
